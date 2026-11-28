@@ -6,6 +6,10 @@ on:
       - 'occupational-trades/**'
       - 'index.html'
       - 'css/jobs-theme.css'
+      - 'workspace/**'
+      - 'dataverse/**'
+      - 'css/jobs-workspace.css'
+      - 'scripts/test-jobs-entry.mjs'
       - 'js/app.js'
       - 'scripts/test-jobs-homepage.mjs'
       - 'scripts/test-occupational-trades.mjs'
@@ -36,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Validate the Dataverse Jobs schema plan
+        run: python3 -m unittest discover -s dataverse -p 'test_*.py'
       - name: Validate HTML, sources and inline JavaScript
         shell: bash
         run: |
@@ -83,6 +89,7 @@ jobs:
           done
           node scripts/test-occupational-trades.mjs
           node scripts/test-jobs-homepage.mjs
+          node scripts/test-jobs-entry.mjs
 
   deploy:
     name: Publish Jobs GitHub Pages
@@ -97,8 +104,9 @@ jobs:
       - name: Assemble and verify publish directory
         run: |
           mkdir -p _site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' ./ _site/
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='dataverse/' ./ _site/
           test -s _site/index.html
+          test -s _site/workspace/index.html
           test -s _site/occupational-trades/index.html
           test "$(cat _site/CNAME)" = "jobs.skunkworksacademy.com"
       - uses: actions/configure-pages@v5

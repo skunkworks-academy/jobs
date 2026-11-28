@@ -1,5 +1,7 @@
 # Skunkworks Academy Job Sites
 
+The [Jobs workspace](/workspace/) takes candidates to the Academy’s Microsoft sign-in. Candidates can track external applications and apply for Academy vacancies. Authorised recruiters can publish vacancies and update submitted applications. Candidate information is stored by the private portal API in Microsoft Dataverse. See the [Dynamics setup and verification guide](dataverse/README.md).
+
 [![Made with ❤ by Skunkworks Academy](https://img.shields.io/badge/Made%20with-%E2%9D%A4-ff477e.svg)](https://skunkworksacademy.com)
 [![Static JSON Powered](https://img.shields.io/badge/data-JSON-0f62fe.svg)](/public/jobsites.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34c759.svg)](LICENSE)
@@ -16,7 +18,7 @@ A simple, fast directory of **South African** and **global** job platforms — i
 - **Filters + search** (optional in UI) for **South Africa / Remote / Freelance / Agencies / NGO**
 - **Copy / CSV export** actions for quick share
 - **Dark mode**, buttery animations, a11y-friendly components
-- **Zero backend** — works on GitHub Pages, Vercel, Firebase, Netlify
+- **Public directory** — static hosting on GitHub Pages. The signed-in workspace uses the Academy portal and Azure Functions.
 - **Easy contributions** via PRs that only touch `jobsites.json`
 
 > **Screenshot**

@@ -1,0 +1,2 @@
+PowerPlatform-Dataverse-Client==1.1.0
+azure-identity>=1.17,<2
