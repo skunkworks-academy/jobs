@@ -1,0 +1,13 @@
+body.jobs-page .jobs-entry .jobs-back {color:#c5deff;text-decoration:underline;text-underline-offset:4px;}
+body.jobs-page .jobs-entry .hero h1 {font-size:clamp(3rem,7.5vw,6.25rem);margin-block:22px;}
+.jobs-contents {list-style:none;margin:0;padding:0;}
+.jobs-contents li {display:grid;gap:2px;padding:14px 0;border-top:1px solid #ffffff45;}
+.jobs-contents span {color:#dce6f8;font-size:.92rem;}
+.jobs-tools {padding-block:clamp(32px,6vw,65px) 12px;}
+.jobs-pay {margin-bottom:50px;}
+.jobs-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:14px;}
+body.jobs-page .jobs-links a {display:flex;flex-direction:column;gap:8px;min-height:104px;padding:18px;border:1px solid var(--jobs-steel);border-radius:10px;background:var(--jobs-surface);color:var(--jobs-ink);text-decoration:none;}
+body.jobs-page .jobs-links a:hover strong {text-decoration:underline;text-underline-offset:3px;}
+.jobs-links span {color:var(--jobs-muted);font-size:.93rem;}
+body.jobs-page .jobs-toolkit {display:inline-block;margin-top:16px;text-underline-offset:4px;}
+@media (prefers-color-scheme:dark) {body.jobs-page .jobs-links a {background:#182039;color:#f1f5fc;border-color:#3b4962;} .jobs-links span {color:#ccd5e4;}}
