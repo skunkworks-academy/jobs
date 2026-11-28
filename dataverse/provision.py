@@ -1,8 +1,6 @@
 """Plan or provision the Academy Jobs schema in the specified Dataverse solution."""
 import argparse
 import re
-from azure.identity import AzureCliCredential
-from PowerPlatform.Dataverse.client import DataverseClient
 
 ENVIRONMENT = "https://sw.crm14.dynamics.com"
 TABLES = {
@@ -111,7 +109,7 @@ def run(client, args):
                        r.get("ReferencedEntity") == target_table.lower() for r in relationships):
                 raise ValueError(f"{name} does not reference {target_table}.")
         else:
-            print(f"Create {entry}.{name} → {target_table}")
+            print(f"Create {entry}.{name} lookup to {target_table}")
             if args.apply:
                 client.tables.create_lookup_field(entry, name, target_table, display_name=field,
                                                   required=field == "Candidate", cascade_delete="Restrict",
@@ -129,6 +127,9 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"https://[a-z0-9-]+\.crm[0-9]*\.dynamics\.com", args.environment):
         parser.error("Enter a Dynamics environment HTTPS origin.")
+    from azure.identity import AzureCliCredential
+    from PowerPlatform.Dataverse.client import DataverseClient
+
     with DataverseClient(args.environment, AzureCliCredential()) as client:
         run(client, args)
 

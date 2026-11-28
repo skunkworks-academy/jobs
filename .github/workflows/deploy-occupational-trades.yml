@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'css/jobs-theme.css'
       - 'workspace/**'
+      - 'dataverse/**'
       - 'css/jobs-workspace.css'
       - 'scripts/test-jobs-entry.mjs'
       - 'js/app.js'
@@ -39,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Validate the Dataverse Jobs schema plan
+        run: python3 -m unittest discover -s dataverse -p 'test_*.py'
       - name: Validate HTML, sources and inline JavaScript
         shell: bash
         run: |
