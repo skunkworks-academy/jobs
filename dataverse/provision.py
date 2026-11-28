@@ -130,7 +130,8 @@ def main():
     from azure.identity import AzureCliCredential
     from PowerPlatform.Dataverse.client import DataverseClient
 
-    with DataverseClient(args.environment, AzureCliCredential()) as client:
+    credential = AzureCliCredential(tenant_id="972e8de4-e365-43a3-99ec-c86a0cc249e8") if args.environment == ENVIRONMENT else AzureCliCredential()
+    with DataverseClient(args.environment, credential) as client:
         run(client, args)
 
 
