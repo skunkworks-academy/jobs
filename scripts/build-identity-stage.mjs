@@ -33,13 +33,13 @@ for(const page of pages){
   assert.ok(html.includes('jobs-identity-stage.js'),"Canonical shell include not found: "+page);
   fs.writeFileSync(file,html);
 }
-fs.writeFileSync(path.join(target,"assets/jobs-identity-stage.js"),\`
+fs.writeFileSync(path.join(target,"assets/jobs-identity-stage.js"),`
 (function(){
   if(location.origin!=="https://jobs-identity-staging.skunkworksacademy.com") return;
   for(const name of ["swa-identity-shell-session","swa-identity-auto-bootstrap","swa-identity-coordinated-logout"]){
     var meta=document.createElement("meta");meta.name=name;meta.content="enabled";document.head.appendChild(meta);
   }
 })();
-\`);
+`);
 fs.writeFileSync(path.join(target,"robots.txt"),"User-agent: *\nDisallow: /\n");
 console.log("Prepared isolated Jobs staging artifact. Production unchanged.");
