@@ -1,0 +1,34 @@
+name: Jobs identity staging pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/build-identity-stage.mjs'
+      - 'scripts/test-identity-stage.mjs'
+      - '.github/workflows/identity-stage.yml'
+      - 'IDENTITY-STAGING.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: skunkworks-academy/www
+          ref: 308f76c7ff023e4d4ebaa675857a31d3af977cea
+          path: _canonical
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-identity-stage.mjs _canonical
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit msedge
+      - run: node scripts/test-identity-stage.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobs-identity-staging-only
+          path: _identity-stage
+          retention-days: 7
