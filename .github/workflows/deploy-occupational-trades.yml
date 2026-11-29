@@ -5,6 +5,11 @@ on:
     paths:
       - 'occupational-trades/**'
       - 'index.html'
+      - 'public/verified-vacancies.json'
+      - 'js/vacancies.js'
+      - 'js/vacancy-policy.mjs'
+      - 'scripts/validate-verified-vacancies.mjs'
+      - 'scripts/test-vacancy-policy.mjs'
       - 'css/jobs-theme.css'
       - 'workspace/**'
       - 'dataverse/**'
@@ -40,6 +45,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Validate vacancy publication policy and tests
+        run: |
+          node --test scripts/test-vacancy-policy.mjs
+          node scripts/validate-verified-vacancies.mjs --allow-inactive
       - name: Validate the Dataverse Jobs schema plan
         run: python3 -m unittest discover -s dataverse -p 'test_*.py'
       - name: Validate HTML, sources and inline JavaScript
@@ -101,10 +110,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Revalidate approved feed immediately before packaging
+        run: node scripts/validate-verified-vacancies.mjs --allow-inactive
       - name: Assemble and verify publish directory
         run: |
           mkdir -p _site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='dataverse/' ./ _site/
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='dataverse/' --exclude='scripts/' --exclude='private/' --exclude='review/' --exclude='*CANDIDATE*' --exclude='*candidate*.json' --exclude='vacancy-evidence*' --exclude='vacancy-review*' --exclude='vacancy-validation-report*' ./ _site/
           test -s _site/index.html
           test -s _site/workspace/index.html
           test -s _site/occupational-trades/index.html

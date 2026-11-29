@@ -13,24 +13,42 @@ A reviewer must confirm:
    `expiresAt` (UTC closing date), `sourceUrl`, `applyUrl`, `title`, `employer`, `location`,
    and optional `workMode` ("Remote", "Hybrid", "Onsite").
 
-Example for documentation **only — DO NOT PUBLISH**:
+## Candidate intake (private, never commit to this public repository)
+
+Keep AI-discovered records and evidence in an access-controlled workspace. Each candidate uses the existing required fields, the exact reviewer marker `ai-precheck-not-human-approved`, and no `approval` property. Validate a local candidate file:
+
+```sh
+node scripts/validate-verified-vacancies.mjs --candidate /private/path/verified-vacancies.CANDIDATE.json
+```
+
+This checks shape, uniqueness, URLs and dates only. It neither checks a live website nor confirms human approval. Never copy the entire candidate file into the public feed.
+
+## Human review and publication
+
+For each vacancy independently reconfirm the employer/authorised recruiter, title, location, application destination, closing date and active status. Confirm no placement fee and that applicants submit directly to the employer, not the Academy. Keep detailed evidence private. A designated human reviewer records their actual GitHub handle and UTC review date, adds the approval attestation, and submits only the approved public metadata in a PR.
+
+Required additional field (illustrative schema, not a real approval):
+
 ```json
 {
-  "id": "example-cloud-engineer",
-  "title": "Cloud Engineer",
-  "employer": "Example Employer",
-  "location": "Johannesburg, South Africa",
-  "workMode": "Hybrid",
-  "applyUrl": "https://employer.example/careers/123",
-  "sourceUrl": "https://employer.example/careers/123",
-  "reviewedAt": "2026-11-06",
-  "reviewedBy": "academy-editor",
-  "expiresAt": "2026-11-30"
+  "approval": {
+    "status": "approved",
+    "sourceType": "employer",
+    "sourceConfirmed": true,
+    "applicationConfirmed": true,
+    "closingConfirmed": true,
+    "noPlacementFee": true,
+    "privacyConfirmed": true
+  }
 }
 ```
 
-Run `node scripts/validate-verified-vacancies.mjs` before approving a feed update.
-The public page suppresses entries older than 30 days or past their closing date.
-A vacancy's publication is not a guarantee of employment, recruitment or availability.
-Learners use their Academy portal's **Career & jobs** workspace to record their own
-applications; those records are private and never written to this public repository.
+The other sourceType is `authorised-recruiter`. If the employer specifies a closing time, supply `closesAt` in UTC ISO format (YYYY-MM-DDTHH:mm:ssZ); `expiresAt` must be the same UTC date. If only a date is supplied, expiry is end-of-day UTC; verify local deadlines before applying. For example 16:00 SAST converts to 14:00 UTC. A review is valid for at most 30 days.
+
+Run `node scripts/validate-verified-vacancies.mjs` and `node --test scripts/test-vacancy-policy.mjs`. The shared policy rejects AI-only markers, incomplete attestations, malformed dates, duplicates and invalid URL forms. Expired/stale entries are hidden in the browser. A daily read-only GitHub Actions audit fails when stale or expired records remain; maintainers remove or genuinely re-review them in a separate PR. Deployments validate structure and approval even when old records remain; feed-changing PRs additionally reject inactive records.
+
+### Mandatory repository administration before first publication
+
+An attestation is self-declared data, not proof of identity. Configure a main-branch ruleset requiring pull requests, at least one independent approval by a designated Academy human reviewer (CODEOWNERS on the feed and policy/workflow files, with code-owner review required), dismissal of stale approvals and approval of the most recent reviewable push. Require the validation and Pages validation checks, restrict bypass and direct pushes, and review ruleset effectiveness. Do not treat a bot approval, AI attestation or a passing CI run as human approval. This code change does not configure those controls.
+
+A vacancy's publication is not a guarantee of employment, recruitment or availability. Learner application records remain private in the Academy portal's Career & jobs workspace. No candidate files, CVs, personal information or evidence registers belong in this public repository.

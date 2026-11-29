@@ -1,17 +1,11 @@
 name: Validate reviewed vacancies
 on:
   pull_request:
-    paths:
-      - 'public/verified-vacancies.json'
-      - 'js/vacancies.js'
-      - 'scripts/validate-verified-vacancies.mjs'
-      - '.github/workflows/validate-vacancies.yml'
   push:
     branches: [main]
-    paths:
-      - 'public/verified-vacancies.json'
-      - 'js/vacancies.js'
-      - 'scripts/validate-verified-vacancies.mjs'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5 * * *'
 permissions:
   contents: read
 jobs:
@@ -22,7 +16,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check browser script syntax
-        run: node --check js/vacancies.js
-      - name: Validate source, review dates, and expiry
+      - name: Syntax and regression tests
+        run: |
+          node --input-type=module --check < js/vacancies.js
+          node --test scripts/test-vacancy-policy.mjs
+      - name: Validate publication attestations
+        run: node scripts/validate-verified-vacancies.mjs --allow-inactive
+      - name: Check freshness for feed changes and scheduled audits
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: node scripts/validate-verified-vacancies.mjs
+      - name: Reject stale or expired records in changed feeds
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if ! git diff --quiet "$BASE_SHA" HEAD -- public/verified-vacancies.json; then
+              node scripts/validate-verified-vacancies.mjs
+            fi
+          else
+            node scripts/validate-verified-vacancies.mjs
+          fi

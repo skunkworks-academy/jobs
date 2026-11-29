@@ -1,29 +1,20 @@
 import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
+import { feedErrors } from "../js/vacancy-policy.mjs";
 
-const data = JSON.parse(readFileSync(new URL("../public/verified-vacancies.json", import.meta.url), "utf8"));
-assert.ok(Array.isArray(data), "Verified vacancies must be an array.");
-const ids = new Set();
-const today = Date.now();
-
-for (const vacancy of data) {
-  const required = ["id", "title", "employer", "location", "applyUrl", "sourceUrl", "reviewedAt", "reviewedBy", "expiresAt"];
-  assert.ok(vacancy && typeof vacancy === "object" && !Array.isArray(vacancy));
-  for (const name of required) assert.ok(typeof vacancy[name] === "string" && vacancy[name].trim(), name + " is mandatory");
-  assert.match(vacancy.id, /^[a-z0-9][a-z0-9-]{2,79}$/);
-  assert.ok(!ids.has(vacancy.id), "Duplicate vacancy id: " + vacancy.id);
-  ids.add(vacancy.id);
-  for (const field of ["applyUrl", "sourceUrl"]) {
-    const url = new URL(vacancy[field]);
-    assert.equal(url.protocol, "https:", field + " must be HTTPS");
-    assert.ok(url.hostname.includes(".") && !url.username && !url.password, field + " must be a public host");
-  }
-  for (const field of ["reviewedAt", "expiresAt"]) {
-    assert.match(vacancy[field], /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(Number.isFinite(Date.parse(vacancy[field] + "T00:00:00Z")), field + " must be a date");
-  }
-  const age = today - Date.parse(vacancy.reviewedAt + "T00:00:00Z");
-  assert.ok(age >= 0 && age <= 30 * 86400000, "Review each listing again at least every 30 days");
-  assert.ok(Date.parse(vacancy.expiresAt + "T23:59:59Z") >= today, "Expired vacancy: " + vacancy.id);
+const args = process.argv.slice(2);
+const mode = args[0] === "--candidate" ? "candidate" : "publish";
+const allowInactive = args[0] === "--allow-inactive";
+if ((mode === "candidate" && args.length !== 2) || (mode === "publish" && args.length !== (allowInactive ? 1 : 0))) {
+  console.error("Usage: node scripts/validate-verified-vacancies.mjs [--candidate /private/path.json | --allow-inactive]");
+  process.exit(2);
 }
-console.log("Validated " + data.length + " verified vacancies; no third-party feed has been assumed.");
+try {
+  const path = mode === "candidate" ? args[1] : new URL("../public/verified-vacancies.json", import.meta.url);
+  const data = JSON.parse(readFileSync(path,"utf8"));
+  const issues = feedErrors(data,{mode,allowInactive});
+  if (issues.length) { console.error(issues.join("\n")); process.exitCode = 1; }
+  else console.log("Validated " + data.length + " " + mode + " records" + (allowInactive ? " (inactive records permitted for deployment; hidden in browser)" : "") + "; structural checks only.");
+} catch (error) {
+  console.error("Vacancy validation failed: " + error.message);
+  process.exitCode = 1;
+}
