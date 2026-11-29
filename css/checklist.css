@@ -117,3 +117,13 @@ footer {
     page-break-inside: avoid;
   }
 }
+/* Local dark checklist, independent of the global shell's light/dark mode. */
+body.jobs-checklist-page[data-swa-theme-scope="isolated"] {background:#020617;color:#e5e7eb;}
+body.jobs-checklist-page main {color:#e5e7eb;}
+body.jobs-checklist-page main :is(h1,h2,label) {color:#e5e7eb;}
+body.jobs-checklist-page .subtitle {color:#94a3b8;}
+@media print {
+  body.jobs-checklist-page[data-swa-theme-scope="isolated"],body.jobs-checklist-page main,
+  body.jobs-checklist-page main :is(h1,h2,label),body.jobs-checklist-page .subtitle {background:#fff;color:#15171a;}
+  body.jobs-checklist-page .week {background:#fff;color:#15171a;}
+}
