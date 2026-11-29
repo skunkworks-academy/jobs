@@ -231,3 +231,17 @@ body.jobs-page .jobs-main .jobs-links span {color:var(--jobs-muted);}
   body.jobs-page[data-swa-theme-scope="isolated"] .jobs-main .hero :is(h1,h2,strong,h1 span,.eyebrow,.lead,.hero-panel p,.hero-stat span,.jobs-contents span) {color:CanvasText!important;}
   body.jobs-page[data-swa-theme-scope="isolated"] .jobs-main .hero .button {color:ButtonText!important;border-color:ButtonText;}
 }
+
+/* Small phones: permit flex/grid children to shrink instead of forcing
+   the document wider than the viewport. Keep the fallback nav usable. */
+@media(max-width:640px) {
+  body.jobs-page .nav-wrap .brand {min-width:0;white-space:normal;line-height:1.2;font-size:clamp(.85rem,4vw,1.05rem);}
+  body.jobs-page .nav-wrap .brand img,body.jobs-page .nav-wrap .nav-toggle {flex:none;}
+  body.jobs-page .nav-wrap .brand span {overflow-wrap:anywhere;}
+  body.jobs-page .jobs-main :is(.hero-inner,.feature-strip,.search-area,.grid,.two-column,.repo-grid) {grid-template-columns:minmax(0,1fr);}
+  body.jobs-page .jobs-main :is(.card-panel,.hero-panel,.feature-strip>div,.repo-item,.card,.hero-copy) {min-width:0;overflow-wrap:anywhere;}
+  body.jobs-page .jobs-main .directory-actions .actions {flex-wrap:wrap;max-width:100%;}
+  body.jobs-page .jobs-main .button {max-width:100%;white-space:normal;text-align:center;}
+  body.jobs-page .jobs-main .hero-stat span {min-width:0;overflow-wrap:anywhere;}
+  body.jobs-page .footer-inner {grid-template-columns:minmax(0,1fr);}
+}

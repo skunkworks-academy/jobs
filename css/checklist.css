@@ -127,3 +127,5 @@ body.jobs-checklist-page .subtitle {color:#94a3b8;}
   body.jobs-checklist-page main :is(h1,h2,label),body.jobs-checklist-page .subtitle {background:#fff;color:#15171a;}
   body.jobs-checklist-page .week {background:#fff;color:#15171a;}
 }
+
+@media(max-width:640px) {body.jobs-checklist-page main {min-width:0;overflow-wrap:anywhere;} body.jobs-checklist-page .week {min-width:0;} }

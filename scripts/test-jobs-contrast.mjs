@@ -39,7 +39,7 @@ try {
               results.push({text:el.textContent.trim().slice(0,45),ratio:ratio(cs.color,cs.backgroundColor==="rgba(0, 0, 0, 0)"?bg:cs.backgroundColor),height:el.getBoundingClientRect().height,button:true});
             }
           }
-          return {results,body:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,checklist:document.body.classList.contains("jobs-checklist-page")};
+          return {results,body:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2;}).slice(0,12).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))};
         });
         for(const item of result.results){
           assert.ok(item.ratio>=4.5,JSON.stringify({width,scheme,mode,path,item}));
@@ -49,7 +49,7 @@ try {
           const effective=mode==="auto"?scheme:mode;
           assert.equal(result.body,effective==="dark"?"rgb(14, 19, 39)":"rgb(247, 249, 252)",JSON.stringify({path,scheme,mode}));
         }
-        assert.ok(result.overflow<=2,JSON.stringify({path,width,scheme,mode,overflow:result.overflow}));
+        assert.ok(result.overflow<=2,JSON.stringify({path,width,scheme,mode,overflow:result.overflow,offenders:result.offenders}));
       }
     }
     await page.close();
