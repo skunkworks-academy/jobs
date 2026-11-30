@@ -18,6 +18,9 @@ on:
       - 'css/jobs-workspace.css'
       - 'scripts/test-jobs-entry.mjs'
       - 'js/app.js'
+      - 'js/directory-policy.mjs'
+      - 'scripts/test-directory-quality.mjs'
+      - 'scripts/test-jobs-resilience.mjs'
       - 'scripts/test-jobs-homepage.mjs'
       - 'scripts/test-occupational-trades.mjs'
       - '.github/workflows/deploy-occupational-trades.yml'
@@ -49,7 +52,7 @@ jobs:
           node-version: '24'
       - name: Validate vacancy publication policy and tests
         run: |
-          node --test scripts/test-vacancy-policy.mjs
+          node --test scripts/test-vacancy-policy.mjs scripts/test-directory-quality.mjs
           node scripts/validate-verified-vacancies.mjs --allow-inactive
       - name: Validate the Dataverse Jobs schema plan
         run: python3 -m unittest discover -s dataverse -p 'test_*.py'
@@ -100,6 +103,7 @@ jobs:
           done
           node scripts/test-occupational-trades.mjs
           node scripts/test-jobs-homepage.mjs
+          node scripts/test-jobs-resilience.mjs
           node scripts/test-jobs-entry.mjs
           node scripts/test-jobs-contrast.mjs
 
