@@ -168,7 +168,10 @@ jobs:
               && grep -q 'Jobs & Career Pathways' /tmp/jobs-home-live.html \
               && grep -q 'css/jobs-theme.css' /tmp/jobs-home-live.html \
               && grep -q -- '--jobs-ink:#03033a' /tmp/jobs-theme-live.css \
-              && grep -q 'id="search"' /tmp/jobs-home-live.html; then
+              && grep -q 'id="search"' /tmp/jobs-home-live.html \
+              && grep -q 'id="retryDirectory"' /tmp/jobs-home-live.html \
+              && grep -q 'id="directoryQualityNote"' /tmp/jobs-home-live.html \
+              && grep -q 'id="verifiedVacanciesStatus"' /tmp/jobs-home-live.html; then
               echo 'Jobs homepage and branded theme available publicly.'
               exit 0
             fi
