@@ -61,6 +61,7 @@
             <a class="button" href="/workspace/">Open the jobs portal <span aria-hidden="true">→</span></a>
             <a class="button secondary" href="#directory">Explore job platforms <span aria-hidden="true">↗</span></a>
             <a class="button secondary" href="/occupational-trades/">Trades & apprenticeships</a>
+            <a class="button secondary" href="/workspace/">My career workspace</a>
           </div>
         </div>
         <aside class="hero-panel" aria-label="Job directory overview">
@@ -91,7 +92,7 @@
       </div>
       <p id="verifiedVacanciesStatus" role="status" aria-live="polite">Loading reviewed vacancies…</p>
       <div id="verifiedVacancies" class="vacancy-grid" aria-label="Recently reviewed job vacancies"></div>
-      <p class="vacancy-tracker-link">Found a job elsewhere? <a href="https://portal.skunkworksacademy.com/" rel="noopener">Sign in to your learner portal</a>, open <strong>Career &amp; jobs</strong>, and save it in your private application tracker.</p>
+      <p class="vacancy-tracker-link">Found a job elsewhere? <a href="https://portal.skunkworksacademy.com/?workspace=jobs" rel="noopener">Open your Jobs workspace</a> to track an application securely. Older private career-tracker records remain in the learner portal until you choose to migrate them.</p>
     </section>
     <section class="section-shell toolbar-section" id="directory" aria-labelledby="directory-title">
       <div class="section-heading">
@@ -133,6 +134,11 @@
       </div>
     </section>
     <section class="section-shell" aria-label="Job-platform search results">
+      <p id="directoryQualityNote" class="directory-quality-note" role="status" aria-live="polite"></p>
+      <div id="directoryError" class="directory-failure" role="alert" hidden>
+        <p>We could not load the current platform list. No external links have been shown.</p>
+        <button type="button" class="button" id="retryDirectory">Try again</button>
+      </div>
       <div id="cards" class="grid" aria-live="polite"></div>
       <p id="empty" class="empty-state" hidden>No matching platforms were found. Try a broader role or select All platforms.</p>
     </section>

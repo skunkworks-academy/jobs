@@ -245,3 +245,14 @@ body.jobs-page .jobs-main .jobs-links span {color:var(--jobs-muted);}
   body.jobs-page .jobs-main .hero-stat span {min-width:0;overflow-wrap:anywhere;}
   body.jobs-page .footer-inner {grid-template-columns:minmax(0,1fr);}
 }
+
+/* Fail visibly and recover safely if the public directory cannot be loaded. */
+body.jobs-page .jobs-main .directory-failure {
+  padding:20px; margin:16px 0; background:var(--jobs-surface);
+  border:1px solid var(--jobs-orange); border-radius:14px; color:var(--jobs-graphite);
+}
+body.jobs-page .jobs-main .directory-failure[hidden] { display:none !important; }
+body.jobs-page .jobs-main .directory-failure p { margin:0 0 14px; }
+body.jobs-page .jobs-main .directory-quality-note {
+  color:var(--jobs-muted); font-size:.88rem; line-height:1.5;
+}

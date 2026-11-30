@@ -6,6 +6,8 @@ let allSites = [];
 let visibleSites = [];
 let activeFilter = 'all';
 let activeQuery = '';
+let directoryPolicy = null;
+let siteLoading = false;
 
 const categoryRules = [
   { category: 'Remote', terms: ['remote', 'remotive', 'nomad', 'nodesk', 'justremote', 'remotehub', 'virtual', 'skipthedrive', 'we work remotely', 'working remotely'] },
@@ -95,20 +97,52 @@ function setSummary(count) {
 }
 
 async function loadSites() {
+  if (siteLoading) return;
+  siteLoading = true;
+  const retry = document.getElementById("directoryError");
+  const quality = document.getElementById("directoryQualityNote");
+  const summary = document.getElementById("resultSummary");
+  if (retry) retry.hidden = true;
+  if (quality) quality.textContent = "";
+  if (summary) summary.textContent = "Loading job platforms…";
+  for (const id of ["copyBtn", "csvBtn"]) {
+    const control = document.getElementById(id);
+    if (control) control.disabled = true;
+  }
   try {
-    const res = await fetch(DATA_URL);
-    if (!res.ok) throw new Error(`Unable to load ${DATA_URL}: ${res.status}`);
-    allSites = (await res.json()).map(enrichSite);
-
-    setCount('siteCount', allSites.length);
-    bindInteractions();
-    hydrateFromUrl();
+    directoryPolicy = await import("./directory-policy.mjs");
+    const res = await fetch(DATA_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("Unable to load directory data.");
+    const normalised = directoryPolicy.normaliseSites(await res.json());
+    if (!normalised.sites.length) throw new Error("No safe directory entries available.");
+    allSites = normalised.sites.map(enrichSite);
+    setCount("siteCount", allSites.length);
+    if (quality && (normalised.rejected || normalised.duplicates)) {
+      quality.textContent = [
+        normalised.duplicates ? normalised.duplicates + " duplicate link(s) consolidated" : "",
+        normalised.rejected ? normalised.rejected + " invalid entr" + (normalised.rejected === 1 ? "y" : "ies") + " excluded" : ""
+      ].filter(Boolean).join(" · ") + ".";
+    }
     applyFilters();
-    loadRepositoryPanel();
+    void loadRepositoryPanel();
   } catch (err) {
-    console.error('Error loading job sites:', err);
-    const cards = document.getElementById('cards');
-    if (cards) cards.innerHTML = '<p class="error">Could not load job sites data.</p>';
+    console.warn("Directory unavailable:", err);
+    allSites = [];
+    visibleSites = [];
+    setCount("siteCount", 0);
+    setCount("visibleCount", 0);
+    const cards = document.getElementById("cards");
+    const empty = document.getElementById("empty");
+    if (cards) cards.replaceChildren();
+    if (empty) empty.hidden = true;
+    if (retry) retry.hidden = false;
+    if (summary) summary.textContent = "The job-platform directory is temporarily unavailable.";
+  } finally {
+    siteLoading = false;
+    for (const id of ["copyBtn", "csvBtn"]) {
+      const control = document.getElementById(id);
+      if (control) control.disabled = !allSites.length;
+    }
   }
 }
 
@@ -117,6 +151,7 @@ function bindInteractions() {
   const form = document.getElementById('intentForm');
   const clearBtn = document.getElementById('clearBtn');
   const backButton = document.getElementById('backButton');
+  document.getElementById('retryDirectory')?.addEventListener('click', () => { void loadSites(); });
 
   searchInput?.addEventListener('input', () => {
     activeQuery = searchInput.value.trim();
@@ -180,8 +215,9 @@ function bindInteractions() {
   document.getElementById('csvBtn')?.addEventListener('click', () => {
     const header = ['Name', 'URL', 'Region', 'Category', 'Tags'];
     const rows = visibleSites.map((site) => [site.name, site.url, site.region || '', site.category || '', site.tags.join('; ')]);
+    if (!directoryPolicy) return;
     const csv = [header, ...rows]
-      .map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','))
+      .map((row) => row.map(directoryPolicy.csvCell).join(','))
       .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -294,7 +330,7 @@ function renderSites(list, scored = []) {
         <p class="intent-match">${escapeHtml(matchLabel)}</p>
       </div>
       <div class="tag-row">${visibleTags}</div>
-      <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener" class="visit-btn">
+      <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="visit-btn">
         Visit <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
       </a>
     `;
@@ -345,4 +381,6 @@ function showToast(message) {
   window.setTimeout(() => toast.remove(), 2400);
 }
 
-loadSites();
+bindInteractions();
+hydrateFromUrl();
+void loadSites();
