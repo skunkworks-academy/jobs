@@ -151,8 +151,7 @@ function bindInteractions() {
   const form = document.getElementById('intentForm');
   const clearBtn = document.getElementById('clearBtn');
   const backButton = document.getElementById('backButton');
-  document.getElementById('retryDirectory')?.addEventListener('click', () => { void bindInteractions();
-loadSites(); });
+  document.getElementById('retryDirectory')?.addEventListener('click', () => { void loadSites(); });
 
   searchInput?.addEventListener('input', () => {
     activeQuery = searchInput.value.trim();
@@ -382,4 +381,5 @@ function showToast(message) {
   window.setTimeout(() => toast.remove(), 2400);
 }
 
-loadSites();
+bindInteractions();
+void loadSites();

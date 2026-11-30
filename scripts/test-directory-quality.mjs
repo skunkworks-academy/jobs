@@ -28,7 +28,7 @@ test("unknown protocols and private endpoints cannot become clickable directory 
 });
 test("spreadsheet cells cannot execute formula prefixes", () => {
   for (const payload of ["=HYPERLINK(1,2)", "+SUM(A1)", "-1+2", "@foo", " \t=CMD(1)"]) {
-    assert.ok(csvCell(payload).startsWith('"\\''), "Unsafe formula prefix was not escaped: " + payload);
+    assert.ok(csvCell(payload).startsWith(String.fromCharCode(34, 39)), "Unsafe formula prefix was not escaped: " + payload);
   }
   assert.equal(csvCell('PNet "careers"'), '"PNet ""careers"""');
   assert.equal(csvCell("PNet"), '"PNet"');
