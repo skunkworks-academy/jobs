@@ -382,4 +382,5 @@ function showToast(message) {
 }
 
 bindInteractions();
+hydrateFromUrl();
 void loadSites();

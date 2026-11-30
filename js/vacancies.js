@@ -5,6 +5,7 @@ const list = document.getElementById("verifiedVacancies");
 const summary = document.getElementById("verifiedVacanciesStatus");
 let approvedData = [];
 let requestGeneration = 0;
+let renderedSignature = "";
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -18,10 +19,14 @@ function renderCurrent() {
   try { entries = currentEntries(approvedData, Date.now()).slice(0, 24); }
   catch {
     approvedData = [];
+    renderedSignature = "";
     list.replaceChildren();
     summary.textContent = "The verified vacancy feed failed validation. Browse the job-platform directory instead.";
     return;
   }
+  const signature = JSON.stringify(entries.map(item => [item.id, item.title, item.employer, item.location, item.workMode, item.applyUrl, item.reviewedAt, item.expiresAt, item.closesAt]));
+  if (signature === renderedSignature) return; // Preserve keyboard focus on unchanged application links.
+  renderedSignature = signature;
   summary.textContent = entries.length
     ? entries.length + " recently reviewed opportunit" + (entries.length === 1 ? "y" : "ies") + ". Confirm each vacancy on the employer website before applying."
     : "No current verified vacancies are published. Browse the job-platform directory below.";
@@ -57,6 +62,7 @@ async function loadVacancies() {
   } catch {
     if (current !== requestGeneration) return;
     approvedData = [];
+    renderedSignature = "";
     list.replaceChildren();
     summary.textContent = "Verified vacancies are temporarily unavailable. Browse the job-platform directory below.";
   }

@@ -35,6 +35,16 @@ try {
   assert.match(file.suggestedFilename(), /job-platforms\.csv$/);
   await page.close();
 
+  const bookmarked = await browser.newPage();
+  await bookmarked.route("**/public/jobsites.json", route => route.fulfill({
+    status: 200, contentType: "application/json", body: JSON.stringify(fixture)
+  }));
+  await bookmarked.goto(origin + "/?q=remote", { waitUntil: "domcontentloaded" });
+  await bookmarked.waitForFunction(() => document.querySelectorAll("#cards article").length === 1);
+  assert.equal(await bookmarked.locator("#search").inputValue(), "remote");
+  assert.equal(await bookmarked.locator("#cards article").count(), 1);
+  await bookmarked.close();
+
   const current = Date.parse("2026-11-29T10:00:00Z");
   const fresh = {
     id: "synthetic-role", title: "Synthetic Cloud Role", employer: "Synthetic Ltd", location: "South Africa",
@@ -51,6 +61,13 @@ try {
   }));
   await vacancyPage.goto(origin + "/", { waitUntil: "domcontentloaded" });
   await vacancyPage.waitForFunction(() => document.querySelectorAll(".vacancy-card").length === 1);
+  await vacancyPage.locator(".vacancy-card .button").focus();
+  const refreshed = vacancyPage.waitForResponse(response => response.url().includes("/public/verified-vacancies.json"));
+  await vacancyPage.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await refreshed;
+  await vacancyPage.waitForTimeout(150);
+  assert.equal(await vacancyPage.evaluate(() => document.activeElement?.matches(".vacancy-card .button")), true,
+    "Unchanged listing refresh must preserve keyboard focus");
   await vacancyPage.evaluate(() => {
     window.__nowForTest += 60000;
     document.dispatchEvent(new Event("visibilitychange"));
@@ -58,5 +75,5 @@ try {
   await vacancyPage.waitForFunction(() => document.querySelectorAll(".vacancy-card").length === 0);
   assert.match(await vacancyPage.locator("#verifiedVacanciesStatus").innerText(), /No current verified vacancies/);
   await vacancyPage.close();
-  console.log("Jobs directory retry, safe links, CSV and expiry refresh tests passed.");
+  console.log("Jobs directory retry, deep-linked search, safe links, CSV, focus and expiry refresh tests passed.");
 } finally { await browser.close(); }
