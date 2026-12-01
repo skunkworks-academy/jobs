@@ -75,6 +75,7 @@ class JobsSchemaTests(unittest.TestCase):
     def test_managed_solution_is_read_only(self):
         self.client.records.list.return_value.first.return_value["ismanaged"] = True
         self.args.apply = True
+        self.args.confirm_target = True
         with self.assertRaisesRegex(ValueError, "unmanaged"):
             run(self.client, self.args)
         self.client.tables.create.assert_not_called()
