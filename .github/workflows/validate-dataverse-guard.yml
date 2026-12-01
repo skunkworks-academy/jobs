@@ -1,0 +1,26 @@
+name: Dataverse Jobs Schema Guard
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dataverse/**'
+      - '.github/workflows/validate-dataverse-guard.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test environment pinning, explicit tenant and metadata-only planning
+        run: python3 -m unittest discover -s dataverse -p 'test_*.py' -v
+      - name: Check schema planner syntax
+        run: python3 -m py_compile dataverse/provision.py
