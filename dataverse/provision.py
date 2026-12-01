@@ -27,6 +27,27 @@ def identifier(value):
     return value
 
 
+def tenant_identifier(value):
+    """The tenant must be read from the target environment's Entra directory, never guessed."""
+    if not re.fullmatch(r"[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}", value):
+        raise argparse.ArgumentTypeError("Supply the verified Microsoft Entra directory ID (UUID).")
+    return value.lower()
+
+
+def guard_target(args):
+    """Reject other Dataverse organisations before any metadata request or write."""
+    if args.environment != ENVIRONMENT:
+        raise ValueError(
+            "Refusing a non-target environment. Academy Jobs is pinned to "
+            + ENVIRONMENT + ". The default organisation is not an approved target."
+        )
+    if args.apply and not getattr(args, "confirm_target", False):
+        raise ValueError(
+            "--apply requires --confirm-target after checking the actual "
+            "environment URL, tenant ID, solution and publisher."
+        )
+
+
 def inspect_table(client, table, columns, prefix):
     metadata = client.tables.list_columns(table, typed=True)
     by_name = {column["LogicalName"]: column for column in metadata}
@@ -47,6 +68,7 @@ def inspect_table(client, table, columns, prefix):
 
 
 def run(client, args):
+    guard_target(args)
     solution = client.records.list("solution", filter=f"uniquename eq '{args.solution}'",
                                    select=["solutionid", "_publisherid_value", "ismanaged"], top=1).first()
     if solution:
@@ -123,14 +145,22 @@ def main():
     parser.add_argument("--environment", default=ENVIRONMENT)
     parser.add_argument("--solution", type=identifier, default="SkunkworksAcademyJobs")
     parser.add_argument("--publisher", type=identifier, help="Existing publisher for a new solution")
+    parser.add_argument("--tenant-id", type=tenant_identifier, required=True,
+                        help="Verified Entra tenant/directory ID for the target environment.")
     parser.add_argument("--apply", action="store_true", help="Create missing components")
+    parser.add_argument("--confirm-target", action="store_true",
+                        help="Explicitly confirm the checked environment, tenant, solution and publisher before --apply.")
     args = parser.parse_args()
-    if not re.fullmatch(r"https://[a-z0-9-]+\.crm[0-9]*\.dynamics\.com", args.environment):
-        parser.error("Enter a Dynamics environment HTTPS origin.")
+    try:
+        guard_target(args)
+    except ValueError as error:
+        parser.error(str(error))
     from azure.identity import AzureCliCredential
     from PowerPlatform.Dataverse.client import DataverseClient
 
-    credential = AzureCliCredential(tenant_id="972e8de4-e365-43a3-99ec-c86a0cc249e8") if args.environment == ENVIRONMENT else AzureCliCredential()
+    # Directory affinity is explicit. Never infer tenant ID from the hostname
+    # or fall back to another account's active Azure CLI subscription.
+    credential = AzureCliCredential(tenant_id=args.tenant_id)
     with DataverseClient(args.environment, credential) as client:
         run(client, args)
 

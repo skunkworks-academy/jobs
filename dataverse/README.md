@@ -4,13 +4,20 @@ The Jobs directory runs on GitHub Pages. Its sign-in button opens the Academy Mi
 
 ## Set up the schema
 
-Use a Power Platform customiser account in the correct directory. Install `python -m pip install -r dataverse/requirements.txt`, sign in with `az login --tenant 972e8de4-e365-43a3-99ec-c86a0cc249e8 --allow-no-subscriptions` and supply the unique name of your existing Skunkworks publisher. An existing unmanaged solution can be selected with `--solution`. The script discovers its actual prefix.
+Use a Power Platform customiser in the **dedicated South Africa environment**, **not** `SKUNKWORKS (default)` at `org5419d8b2.crm4.dynamics.com`. Open **Power Platform Admin Centre → Manage → Environments → Skunkworks South Africa**, verify the URL is exactly `https://sw.crm14.dynamics.com`, and confirm the environment's **actual Microsoft Entra Directory (tenant) ID** in its associated directory. Do not copy a historical partner/application ID into the tenant setting. The screenshot of the default environment does **not** establish the tenant ID of this dedicated environment.
+
+Install `python -m pip install -r dataverse/requirements.txt`, sign in to the **verified tenant** using `az login --tenant YOUR_VERIFIED_TENANT_UUID --allow-no-subscriptions`, and select the existing Skunkworks publisher. An unmanaged solution may be specified with `--solution`. This CLI refuses all environment URLs except the pinned South Africa target, including during dry runs.
 
 ```sh
-python dataverse/provision.py --publisher PUBLISHER_UNIQUE_NAME
-python dataverse/provision.py --publisher PUBLISHER_UNIQUE_NAME --apply
-python dataverse/provision.py --solution SkunkworksAcademyJobs
+# Read-only inspection: no Dataverse changes
+python dataverse/provision.py --tenant-id YOUR_VERIFIED_TENANT_UUID --publisher PUBLISHER_UNIQUE_NAME
+# Apply is intentionally guarded and requires explicit production change approval
+python dataverse/provision.py --tenant-id YOUR_VERIFIED_TENANT_UUID --publisher PUBLISHER_UNIQUE_NAME --apply --confirm-target
+# Inspect an existing solution without changes
+python dataverse/provision.py --tenant-id YOUR_VERIFIED_TENANT_UUID --solution SkunkworksAcademyJobs
 ```
+
+Before any `--apply`, retain the dry-run output and confirm the **environment URL, verified tenant, publisher and solution** with the authorised administrator. `--confirm-target` is a guard, not authorisation to write production metadata. 
 
 The final read verifies table fields and lookup targets. Export the resulting solution for your normal Power Platform release process. Provisioning creates metadata only. Evaluate retention and access policies for the candidate and application tables with the HR data owner.
 
