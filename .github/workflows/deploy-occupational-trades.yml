@@ -115,6 +115,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -136,11 +143,35 @@ jobs:
         with:
           artifact-path: _site
       - uses: actions/upload-pages-artifact@v3
+        id: pages-upload
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: _site
+      - name: Wait for exact Pages artifact metadata
+        shell: bash
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "Missing Pages upload artifact ID"; exit 1; }
+          for attempt in {1..30}; do
+            if metadata="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100")" &&
+              jq -e --arg name "$PAGES_ARTIFACT_NAME" --arg id "$EXPECTED_ARTIFACT_ID" '[.[].artifacts[] | select(.name == $name and .expired == false)] | length == 1 and (.[0].id | tostring) == $id and (.[0].size_in_bytes | type) == "number" and .[0].size_in_bytes > 0' <<< "$metadata" >/dev/null; then
+              echo "Pages artifact $EXPECTED_ARTIFACT_ID is visible in the run metadata."
+              exit 0
+            fi
+            echo "Waiting for exact Pages artifact metadata ($attempt/30)."
+            sleep 5
+          done
+          echo "::error::Uploaded Pages artifact did not become uniquely visible."
+          exit 1
       - name: Deploy
         id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Verify public production URL
         shell: bash
         run: |
