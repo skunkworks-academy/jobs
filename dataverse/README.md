@@ -2,6 +2,14 @@
 
 The Jobs directory runs on GitHub Pages. Its sign-in button opens the Academy Microsoft sign-in at `https://portal.skunkworksacademy.com/?workspace=jobs`. The private dashboards, authorised Azure Functions and Skunkie integration live in [the portal repository](https://github.com/skunkworks-academy/portal). The confirmed Dynamics environment is `https://sw.crm14.dynamics.com`.
 
+## Directory reconciliation remains open
+
+The [1 December owner clarification](https://github.com/skunkworks-academy/jobs/issues/16#issuecomment-7313357327) expected Dataverse in Skunkworks Digital. On 3 December, and again in a read-only check on 4 December, the pinned environment's `WhoAmI` endpoint returned HTTP 401 advertising Africa tenant `972e8de4-e365-43a3-99ec-c86a0cc249e8` and resource `https://sw.crm14.dynamics.com/`. Microsoft domain issuer metadata separately identifies Digital as `338a8916-80d9-467c-a94a-7f61d04ef7d5` and Africa as the advertised tenant. This is an unresolved environment-ownership discrepancy, not authorisation to change hosting or runtime settings.
+
+Azure hosting and the Portal's home directory remain Digital under the repository's hosting contract. The Dataverse application must belong to the directory verified for the target environment; candidate sign-in tenants and the Function's hosting tenant do not determine that directory. Retain the existing tenant-qualified candidate ownership and home-tenant-only recruiter role checks. Before activation, an authorised administrator must record the environment ID, organisation ID, exact URL and actual directory together, then reconcile them with the intended environment. Do not grant Dataverse roles to the deployment identity merely to pass its preflight. See [Portal PR #213](https://github.com/skunkworks-academy/portal/pull/213).
+
+Jobs health still returned HTTP 503 `setup_required` on 4 December. A passing PR validation run or successful Azure deployment does not establish authenticated Dataverse access or recruitment readiness. The Portal deployment resolver may derive a tenant from corroborated public evidence when no tenant variable is set, so do not run deployment as an inspection step.
+
 ## Set up the schema
 
 Use a Power Platform customiser in the **dedicated South Africa environment**, **not** `SKUNKWORKS (default)` at `org5419d8b2.crm4.dynamics.com`. Open **Power Platform Admin Centre → Manage → Environments → Skunkworks South Africa**, verify the URL is exactly `https://sw.crm14.dynamics.com`, and confirm the environment's **actual Microsoft Entra Directory (tenant) ID** in its associated directory. Do not copy a historical partner/application ID into the tenant setting. The screenshot of the default environment does **not** establish the tenant ID of this dedicated environment.
